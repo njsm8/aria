@@ -1,63 +1,61 @@
-import type { Metadata } from "next";
+"use client";
+
 import DashboardTemplate from "@/components/templates/DashboardTemplate";
 import RiskCard from "@/components/organisms/RiskCard";
 import OptimizationPanel from "@/components/organisms/OptimizationPanel";
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
+import ExplanationPanel from "@/components/organisms/ExplanationPanel";
+import { useAnalyze } from "@/hooks/useAnalyze";
+import { NORMAL_PAYLOAD } from "@/lib/mockData";
+import { ApiError } from "@/services/api";
 
-export const metadata: Metadata = {
-    title: "Suppliers | SMART-SCM",
-    description: "Supplier risk scoring, performance tracking, and switch recommendations.",
-};
+function CardSkeleton() {
+    return <div className="h-52 animate-pulse rounded-2xl border border-neutral-800 bg-neutral-900" />;
+}
 
-/**
- * Suppliers page — Server Component.
- * Displays supplier risk and optimization recommendations.
- */
 export default function SuppliersPage() {
+    const { data, loading, error, runAnalysis } = useAnalyze(NORMAL_PAYLOAD);
+
     return (
         <DashboardTemplate
             title="Supplier Management"
-            subtitle="Risk scoring, on-time performance, and switch recommendations"
+            subtitle="Check how reliable your supplier is and whether you should switch to your backup"
+            headerActions={
+                <button
+                    onClick={() => runAnalysis()}
+                    disabled={loading}
+                    className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-700 disabled:opacity-50"
+                >
+                    {loading ? (
+                        <><span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-500 border-t-indigo-400" /> Checking…</>
+                    ) : (
+                        <><span className="h-2 w-2 rounded-full bg-indigo-400" /> Refresh</>
+                    )}
+                </button>
+            }
         >
-            {/* Live risk tile — replace with useSuppliers hook for dynamic data */}
-            <RiskCard riskScore={0.3} />
-
-            <OptimizationPanel
-                recommendSwitch={false}
-                reasoning="Primary risk (0.30) is within acceptable thresholds. Alternate supplier not required."
-            />
-
-            <Card className="rounded-2xl border-neutral-800 bg-neutral-900 shadow-sm">
-                <CardHeader>
-                    <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        On-Time Rate
-                    </CardDescription>
-                    <CardTitle className="text-2xl font-bold text-neutral-100">
-                        —
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-neutral-500">
-                        Historical on-time delivery rate per supplier will appear here.
+            {error && (
+                <div className="sm:col-span-2 xl:col-span-3 rounded-2xl border border-red-800/50 bg-red-950/30 px-6 py-5">
+                    <p className="text-sm font-semibold text-red-400 mb-1">
+                        {error instanceof ApiError ? error.errorCode : "Error"}
                     </p>
-                </CardContent>
-            </Card>
+                    <p className="text-sm text-red-300/80">{error.message}</p>
+                </div>
+            )}
 
-            <Card className="rounded-2xl border-neutral-800 bg-neutral-900 shadow-sm">
-                <CardHeader>
-                    <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        Port Congestion Index
-                    </CardDescription>
-                    <CardTitle className="text-2xl font-bold text-neutral-100">
-                        —
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-neutral-500">
-                        Real-time port congestion signals will be integrated here.
-                    </p>
-                </CardContent>
-            </Card>
+            {loading && !data && (
+                <><CardSkeleton /><CardSkeleton /><CardSkeleton /></>
+            )}
+
+            {data && (
+                <>
+                    <RiskCard riskScore={data.risk_result.supplier_risk} />
+                    <OptimizationPanel
+                        recommendSwitch={data.optimization_result.recommend_switch}
+                        reasoning={data.optimization_result.reasoning}
+                    />
+                    <ExplanationPanel explanation={data.explanation} />
+                </>
+            )}
         </DashboardTemplate>
     );
 }

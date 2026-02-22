@@ -10,8 +10,8 @@ import { Badge } from "@/components/ui/badge";
 
 const SWITCH_CONFIG = {
     true: {
-        label: "Switch Recommended",
-        headline: "Switch to Alternate Supplier",
+        label: "Change Supplier",
+        headline: "Switch to Your Backup Supplier",
         headlineClass: "text-emerald-400",
         badgeClass:
             "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20",
@@ -29,8 +29,8 @@ const SWITCH_CONFIG = {
         ),
     },
     false: {
-        label: "No Action Required",
-        headline: "Maintain Primary Supplier",
+        label: "Stay with Current Supplier",
+        headline: "Keep Using Your Current Supplier",
         headlineClass: "text-neutral-300",
         badgeClass:
             "bg-neutral-700/40 text-neutral-400 border border-neutral-600/40 hover:bg-neutral-700/40",
@@ -52,20 +52,12 @@ const SWITCH_CONFIG = {
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface OptimizationPanelProps {
-    /** Pre-computed switch recommendation from the backend. No logic here. */
     recommendSwitch: boolean;
-    /** Deterministic reasoning string from the optimization service. */
     reasoning: string;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-/**
- * OptimizationPanel — Atomic Design: Organism
- *
- * Displays the supplier switch recommendation and its reasoning.
- * No API logic. No computation. Display only.
- */
 export default function OptimizationPanel({
     recommendSwitch,
     reasoning,
@@ -79,18 +71,16 @@ export default function OptimizationPanel({
             <CardHeader className="pb-3">
                 <div className="flex items-start justify-between gap-3">
                     <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        Supplier Optimization
+                        What Should We Do?
                     </CardDescription>
                     <Badge className={`shrink-0 text-xs font-semibold ${config.badgeClass}`}>
                         {config.label}
                     </Badge>
                 </div>
 
-                {/* Large highlighted recommendation */}
+                {/* Large recommendation */}
                 <div className="mt-3 flex items-center gap-3">
-                    <span
-                        className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${config.iconBg}`}
-                    >
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${config.iconBg}`}>
                         {config.icon}
                     </span>
                     <h2 className={`text-xl font-bold leading-tight tracking-tight ${config.headlineClass}`}>
@@ -100,13 +90,10 @@ export default function OptimizationPanel({
             </CardHeader>
 
             <CardContent className="pt-0">
-                {/* Divider */}
                 <div className="mb-4 h-px w-full bg-neutral-800/60" />
-
-                {/* Reasoning */}
                 <div className="flex flex-col gap-1.5">
                     <p className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        Decision Reasoning
+                        Why?
                     </p>
                     <p className="text-sm leading-relaxed text-neutral-300">
                         {reasoning}

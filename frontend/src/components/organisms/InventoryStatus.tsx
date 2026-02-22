@@ -21,21 +21,21 @@ const STATUS_CONFIG: Record<
     }
 > = {
     CRITICAL: {
-        label: "Critical",
+        label: "Needs Urgent Attention",
         badgeClass:
             "bg-red-600/20 text-red-400 border border-red-600/30 hover:bg-red-600/20",
         expiryClass: "text-red-400",
         icon: "⚠",
     },
     WARNING: {
-        label: "Warning",
+        label: "Needs Attention",
         badgeClass:
             "bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20",
         expiryClass: "text-amber-400",
         icon: "◎",
     },
     SAFE: {
-        label: "Safe",
+        label: "All Good",
         badgeClass:
             "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20",
         expiryClass: "text-emerald-400",
@@ -72,22 +72,13 @@ function MetricRow({
 // ── Props ─────────────────────────────────────────────────────────────────────
 
 interface InventoryStatusProps {
-    /** Remaining shelf life in days. Pre-computed by backend. */
     expiryDays: number;
-    /** Spoilage probability (0–1). Pre-computed by backend. */
     spoilageRisk: number;
-    /** Classified status from inventory service. */
     status: InventoryStatus;
 }
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-/**
- * InventoryStatus — Atomic Design: Organism
- *
- * Displays expiry days, spoilage risk %, and status badge.
- * All values received as props — no API calls, no computation.
- */
 export default function InventoryStatus({
     expiryDays,
     spoilageRisk,
@@ -102,13 +93,13 @@ export default function InventoryStatus({
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                            Inventory Health
+                            Product Freshness
                         </CardDescription>
                         <CardTitle className={`mt-1 flex items-center gap-2 text-2xl font-bold tracking-tight ${config.expiryClass}`}>
                             <span className="text-base">{config.icon}</span>
                             {expiryDays}
                             <span className="text-base font-normal text-neutral-500">
-                                days left
+                                days before expiry
                             </span>
                         </CardTitle>
                     </div>
@@ -122,12 +113,12 @@ export default function InventoryStatus({
             <CardContent className="pt-4">
                 <div className="flex flex-col">
                     <MetricRow
-                        label="Expiry Days Remaining"
+                        label="Days Until Products Expire"
                         value={`${expiryDays} days`}
                         valueClass={config.expiryClass}
                     />
                     <MetricRow
-                        label="Spoilage Risk"
+                        label="Chance of Spoilage"
                         value={`${spoilagePercent}%`}
                         valueClass={
                             spoilageRisk >= 0.5
@@ -136,18 +127,22 @@ export default function InventoryStatus({
                                     ? "text-amber-400"
                                     : "text-emerald-400"
                         }
-                        sub="Probability of spoilage before expiry"
+                        sub="Likelihood products will spoil before they're sold"
                     />
                     <MetricRow
-                        label="Status Classification"
-                        value={status}
+                        label="Overall Condition"
+                        value={
+                            status === "CRITICAL" ? "Urgent — act today"
+                                : status === "WARNING" ? "Monitor closely"
+                                    : "Good condition"
+                        }
                         valueClass={config.expiryClass}
                         sub={
                             status === "CRITICAL"
-                                ? "< 7 days threshold"
+                                ? "Products are expiring very soon"
                                 : status === "WARNING"
-                                    ? "< 14 days threshold"
-                                    : "> 14 days threshold"
+                                    ? "Expiry is approaching — keep watching"
+                                    : "Products have plenty of shelf life remaining"
                         }
                     />
                 </div>

@@ -1,63 +1,64 @@
-import type { Metadata } from "next";
+"use client";
+
 import DashboardTemplate from "@/components/templates/DashboardTemplate";
 import InventoryStatus from "@/components/organisms/InventoryStatus";
-import { Card, CardContent, CardHeader, CardDescription, CardTitle } from "@/components/ui/card";
+import StockoutCard from "@/components/organisms/StockoutCard";
+import ForecastChart from "@/components/organisms/ForecastChart";
+import ExplanationPanel from "@/components/organisms/ExplanationPanel";
+import { useAnalyze } from "@/hooks/useAnalyze";
+import { NORMAL_PAYLOAD } from "@/lib/mockData";
+import { ApiError } from "@/services/api";
 
-export const metadata: Metadata = {
-    title: "Inventory | SMART-SCM",
-    description: "Monitor inventory health, spoilage risk, and storage costs.",
-};
+function CardSkeleton() {
+    return <div className="h-52 animate-pulse rounded-2xl border border-neutral-800 bg-neutral-900" />;
+}
 
-/**
- * Inventory page — Server Component.
- * Displays inventory-focused metrics.
- * Full data integration to be implemented with a dedicated inventory hook.
- */
 export default function InventoryPage() {
+    const { data, loading, error, runAnalysis } = useAnalyze(NORMAL_PAYLOAD);
+
     return (
         <DashboardTemplate
             title="Inventory Management"
-            subtitle="Expiry tracking, spoilage risk, and storage cost analysis"
+            subtitle="Track product freshness, spoilage risk, and how many days of stock you have left"
+            headerActions={
+                <button
+                    onClick={() => runAnalysis()}
+                    disabled={loading}
+                    className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-700 disabled:opacity-50"
+                >
+                    {loading ? (
+                        <><span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-500 border-t-indigo-400" /> Checking…</>
+                    ) : (
+                        <><span className="h-2 w-2 rounded-full bg-indigo-400" /> Refresh</>
+                    )}
+                </button>
+            }
         >
-            {/* Live status tile using last known analysis — replace with useInventory hook */}
-            <InventoryStatus
-                expiryDays={10}
-                spoilageRisk={0.1}
-                status="WARNING"
-            />
-
-            {/* Placeholder tiles */}
-            <Card className="rounded-2xl border-neutral-800 bg-neutral-900 shadow-sm">
-                <CardHeader>
-                    <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        Storage Cost
-                    </CardDescription>
-                    <CardTitle className="text-2xl font-bold text-neutral-100">
-                        —
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-neutral-500">
-                        Connect inventory endpoint to populate storage cost tracking.
+            {error && (
+                <div className="sm:col-span-2 xl:col-span-3 rounded-2xl border border-red-800/50 bg-red-950/30 px-6 py-5">
+                    <p className="text-sm font-semibold text-red-400 mb-1">
+                        {error instanceof ApiError ? error.errorCode : "Error"}
                     </p>
-                </CardContent>
-            </Card>
+                    <p className="text-sm text-red-300/80">{error.message}</p>
+                </div>
+            )}
 
-            <Card className="rounded-2xl border-neutral-800 bg-neutral-900 shadow-sm">
-                <CardHeader>
-                    <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                        SKU Breakdown
-                    </CardDescription>
-                    <CardTitle className="text-2xl font-bold text-neutral-100">
-                        —
-                    </CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-sm text-neutral-500">
-                        Per-SKU expiry and spoilage data will appear here.
-                    </p>
-                </CardContent>
-            </Card>
+            {loading && !data && (
+                <><CardSkeleton /><CardSkeleton /><CardSkeleton /></>
+            )}
+
+            {data && (
+                <>
+                    <InventoryStatus
+                        expiryDays={NORMAL_PAYLOAD.expiry_days_remaining}
+                        spoilageRisk={data.inventory_result.spoilage_risk}
+                        status={data.inventory_result.status}
+                    />
+                    <StockoutCard daysUntilStockout={data.stockout_result.days_until_stockout} />
+                    <ForecastChart forecast={data.forecast_result.next_7_days_forecast} />
+                    <ExplanationPanel explanation={data.explanation} />
+                </>
+            )}
         </DashboardTemplate>
     );
 }

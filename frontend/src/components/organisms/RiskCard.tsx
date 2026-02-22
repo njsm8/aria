@@ -28,28 +28,31 @@ const RISK_CONFIG: Record<
     }
 > = {
     critical: {
-        label: "High Risk",
+        label: "Unreliable",
         badgeClass:
             "bg-red-600/20 text-red-400 border border-red-600/30 hover:bg-red-600/20",
         scoreClass: "text-red-400",
         barClass: "bg-red-500",
-        description: "Supplier reliability is severely compromised. Immediate action required.",
+        description:
+            "Your supplier is frequently missing deliveries. Find a backup supplier now before it affects your stock.",
     },
     warning: {
-        label: "Moderate Risk",
+        label: "Keep an Eye On It",
         badgeClass:
             "bg-amber-500/20 text-amber-400 border border-amber-500/30 hover:bg-amber-500/20",
         scoreClass: "text-amber-400",
         barClass: "bg-amber-400",
-        description: "Elevated supplier risk detected. Monitor closely and prepare contingencies.",
+        description:
+            "Some delivery delays have been noticed. Have a backup plan ready in case things get worse.",
     },
     safe: {
-        label: "Low Risk",
+        label: "Reliable",
         badgeClass:
             "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 hover:bg-emerald-500/20",
         scoreClass: "text-emerald-400",
         barClass: "bg-emerald-500",
-        description: "Supplier performance within acceptable thresholds.",
+        description:
+            "Your supplier is performing well. Deliveries are on time and no disruptions are expected.",
     },
 };
 
@@ -62,13 +65,6 @@ interface RiskCardProps {
 
 // ── Component ─────────────────────────────────────────────────────────────────
 
-/**
- * RiskCard — Atomic Design: Organism
- *
- * Displays the supplier risk score from the analyze pipeline.
- * Derives risk level from score thresholds — no API calls, no numeric logic.
- * Uses Shadcn Card + Badge with custom variant classes for warning/success levels.
- */
 export default function RiskCard({ riskScore }: RiskCardProps) {
     const level = getRiskLevel(riskScore);
     const config = RISK_CONFIG[level];
@@ -80,7 +76,7 @@ export default function RiskCard({ riskScore }: RiskCardProps) {
                 <div className="flex items-start justify-between gap-3">
                     <div>
                         <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                            Supplier Risk
+                            Is Our Supplier Reliable?
                         </CardDescription>
                         <CardTitle
                             className={`mt-1 text-4xl font-bold tabular-nums tracking-tight ${config.scoreClass}`}
@@ -89,7 +85,6 @@ export default function RiskCard({ riskScore }: RiskCardProps) {
                         </CardTitle>
                     </div>
 
-                    {/* Risk level badge — uses custom className since no warning/success variant in Shadcn */}
                     <Badge className={`mt-1 shrink-0 text-xs font-semibold ${config.badgeClass}`}>
                         {config.label}
                     </Badge>
@@ -100,8 +95,8 @@ export default function RiskCard({ riskScore }: RiskCardProps) {
                 {/* Score bar */}
                 <div className="flex flex-col gap-1.5">
                     <div className="flex items-center justify-between text-xs text-neutral-500">
-                        <span>0.0</span>
-                        <span>1.0</span>
+                        <span>Very Reliable</span>
+                        <span>Very Unreliable</span>
                     </div>
                     <div className="h-2 w-full overflow-hidden rounded-full bg-neutral-800">
                         <div
@@ -109,24 +104,23 @@ export default function RiskCard({ riskScore }: RiskCardProps) {
                             style={{ width: `${fillPercent}%` }}
                         />
                     </div>
-                    {/* Threshold markers */}
                     <div className="relative h-3 w-full">
                         <span
                             className="absolute -translate-x-1/2 text-[10px] text-neutral-600"
                             style={{ left: "30%" }}
                         >
-                            0.3
+                            watch zone
                         </span>
                         <span
                             className="absolute -translate-x-1/2 text-[10px] text-neutral-600"
                             style={{ left: "60%" }}
                         >
-                            0.6
+                            action zone
                         </span>
                     </div>
                 </div>
 
-                {/* Contextual description */}
+                {/* Plain-English description */}
                 <p className="text-sm text-neutral-400 leading-relaxed">
                     {config.description}
                 </p>
