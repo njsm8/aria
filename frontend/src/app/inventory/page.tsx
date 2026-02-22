@@ -1,12 +1,12 @@
 "use client";
 
 import DashboardTemplate from "@/components/templates/DashboardTemplate";
-import InventoryStatus from "@/components/organisms/InventoryStatus";
+import InventoryTable from "@/components/organisms/InventoryTable";
 import StockoutCard from "@/components/organisms/StockoutCard";
 import ForecastChart from "@/components/organisms/ForecastChart";
 import ExplanationPanel from "@/components/organisms/ExplanationPanel";
 import { useAnalyze } from "@/hooks/useAnalyze";
-import { NORMAL_PAYLOAD } from "@/lib/mockData";
+import { NORMAL_PAYLOAD, PRODUCTS, RAW_MATERIALS } from "@/lib/mockData";
 import { ApiError } from "@/services/api";
 
 function CardSkeleton() {
@@ -49,11 +49,9 @@ export default function InventoryPage() {
 
             {data && (
                 <>
-                    <InventoryStatus
-                        expiryDays={NORMAL_PAYLOAD.expiry_days_remaining}
-                        spoilageRisk={data.inventory_result.spoilage_risk}
-                        status={data.inventory_result.status}
-                    />
+                    <div className="sm:col-span-2 xl:col-span-3">
+                        <InventoryTable items={[...PRODUCTS, ...RAW_MATERIALS]} />
+                    </div>
                     <StockoutCard daysUntilStockout={data.stockout_result.days_until_stockout} />
                     <ForecastChart forecast={data.forecast_result.next_7_days_forecast} />
                     <ExplanationPanel explanation={data.explanation} />

@@ -1,136 +1,91 @@
 "use client";
 
-import { useAnalyze } from "@/hooks/useAnalyze";
+import { useEffect } from "react";
 import DashboardTemplate from "@/components/templates/DashboardTemplate";
+import MarketTrends from "@/components/organisms/MarketTrends";
+import ActionableInsights from "@/components/organisms/ActionableInsights";
+import InventoryTable from "@/components/organisms/InventoryTable";
+import SupplierTable from "@/components/organisms/SupplierTable";
 import RiskCard from "@/components/organisms/RiskCard";
 import StockoutCard from "@/components/organisms/StockoutCard";
 import ForecastChart from "@/components/organisms/ForecastChart";
-import InventoryStatus from "@/components/organisms/InventoryStatus";
-import OptimizationPanel from "@/components/organisms/OptimizationPanel";
-import ScenarioSimulator from "@/components/organisms/ScenarioSimulator";
 import ExplanationPanel from "@/components/organisms/ExplanationPanel";
-import { AnalyzePayload, ApiError, ScenarioOverride } from "@/services/api";
 
-// ── Default payload ───────────────────────────────────────────────────────────
-// Representative values for a frozen food supply chain scenario.
-// Swap with real inputs once user data layer is wired up.
+import { useTrends } from "@/hooks/useTrends";
+import { useInsights } from "@/hooks/useInsights";
+import { useAnalyze } from "@/hooks/useAnalyze";
 
-const DEFAULT_PAYLOAD: AnalyzePayload = {
-    last_30_days_demand: [400, 420, 450, 500, 550, 510, 490, 480, 470, 460,
-        430, 440, 460, 480, 500, 520, 510, 490, 470, 460,
-        440, 430, 450, 470, 490, 500, 520, 510, 500, 490],
-    on_time_rate: 0.85,
-    weather_severity: 0.4,
-    news_sentiment_negative: 0.2,
-    port_congestion_index: 0.3,
-    quantity: 5000,
-    expiry_days_remaining: 10,
-    storage_cost_per_day: 3,
-    current_stock: 2000,
-    incoming_supply: 500,
-    alternate_supplier_risk: 0.35,
-    cost_primary: 180,
-    cost_alternate: 200,
-};
-
-// ── Skeleton ──────────────────────────────────────────────────────────────────
-
-function CardSkeleton() {
-    return (
-        <div className="h-52 animate-pulse rounded-2xl border border-neutral-800 bg-neutral-900" />
-    );
-}
-
-// ── Error banner ──────────────────────────────────────────────────────────────
-
-function ErrorBanner({ error }: { error: ApiError | Error }) {
-    const code = error instanceof ApiError ? error.errorCode : "CLIENT_ERROR";
-    return (
-        <div className="sm:col-span-2 xl:col-span-3 2xl:col-span-4 rounded-2xl border border-red-800/50 bg-red-950/30 px-6 py-5">
-            <p className="text-sm font-semibold text-red-400 uppercase tracking-widest mb-1">
-                {code}
-            </p>
-            <p className="text-sm text-red-300/80">{error.message}</p>
-        </div>
-    );
-}
-
-// ── Dashboard client component ────────────────────────────────────────────────
+import { PRODUCTS, RAW_MATERIALS, SUPPLIERS, NORMAL_PAYLOAD } from "@/lib/mockData";
 
 export default function DashboardClient() {
-    const { data, loading, error, runAnalysis } = useAnalyze(DEFAULT_PAYLOAD);
+    const { data: trendsData, loading: trendsLoading } = useTrends();
+    const { data: insightsData, loading: insightsLoading, runInsights } = useInsights();
+    const { data: analyzeData, loading: analyzeLoading } = useAnalyze(NORMAL_PAYLOAD);
 
-    const headerActions = (
-        <>
-            <ScenarioSimulator
-                loading={loading}
-                onRunScenario={(scenario: ScenarioOverride) =>
-                    runAnalysis({ scenario })
-                }
-            />
-            <button
-                onClick={() => runAnalysis()}
-                disabled={loading}
-                className="inline-flex items-center gap-2 rounded-lg border border-neutral-700 bg-neutral-800 px-4 py-2 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-50"
-            >
-                {loading ? (
-                    <>
-                        <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-neutral-500 border-t-indigo-400" />
-                        Analyzing…
-                    </>
-                ) : (
-                    <>
-                        <span className="h-2 w-2 rounded-full bg-indigo-400" />
-                        Refresh
-                    </>
-                )}
-            </button>
-        </>
-    );
+    // Fire insights generation once trends and analyze are ready (simulate full pipeline)
+    useEffect(() => {
+        if (trendsData && analyzeData && !insightsData && !insightsLoading) {
+            runInsights({
+                products: PRODUCTS,
+                raw_materials: RAW_MATERIALS,
+                trends: trendsData.trends
+            });
+        }
+    }, [trendsData, analyzeData, insightsData, insightsLoading, runInsights]);
 
     return (
         <DashboardTemplate
-            title="Supply Chain Overview"
-            subtitle="Real-time deterministic analysis powered by SMART-SCM"
-            headerActions={headerActions}
+            title="Frozen Food Operations"
+            subtitle="Live multi-tier supply chain insights — Finished Goods & Raw Materials"
         >
-            {/* ── Error state ─────────────────────────────────────────────── */}
-            {error && <ErrorBanner error={error as ApiError | Error} />}
+            {/* 1. Market Trends strip (Full Width) */}
+            <div className="sm:col-span-2 xl:col-span-3 -mx-2">
+                <MarketTrends trends={trendsData?.trends ?? []} loading={trendsLoading} />
+            </div>
 
-            {/* ── Loading skeletons ────────────────────────────────────────── */}
-            {loading && !data && (
+            {/* 2. Actionable Insights from LLM (Full Width) */}
+            <div className="sm:col-span-2 xl:col-span-3">
+                <div className="mb-4">
+                    <h2 className="text-lg font-bold tracking-tight text-neutral-100">AI Recommendations</h2>
+                    <p className="text-sm text-neutral-500">Suggested actions based on stock, expiry, and market trends.</p>
+                </div>
+                <ActionableInsights insights={insightsData?.insights ?? []} loading={insightsLoading} />
+            </div>
+
+            {/* 3. Inventory Table (Finished + Raw) */}
+            <div className="sm:col-span-2 xl:col-span-3">
+                <InventoryTable items={[...PRODUCTS, ...RAW_MATERIALS]} loading={false} />
+            </div>
+
+            {/* 4. Suppliers Table */}
+            <div className="sm:col-span-2 xl:col-span-3">
+                <SupplierTable suppliers={SUPPLIERS} loading={false} />
+            </div>
+
+            {/* 5. Drilldown Cards for Primary Product (Nuggets placeholder) */}
+            <div className="sm:col-span-2 xl:col-span-3 mt-4 pt-8 border-t border-neutral-800/60">
+                <div className="mb-6 flex items-center justify-between">
+                    <div>
+                        <h2 className="text-lg font-bold tracking-tight text-neutral-100">Product Drilldown: Crispy Chicken Nuggets</h2>
+                        <p className="text-sm text-neutral-500">Detailed supply and demand metrics for FF-001</p>
+                    </div>
+                </div>
+            </div>
+
+            {analyzeData && (
                 <>
-                    <CardSkeleton />
-                    <CardSkeleton />
-                    <CardSkeleton />
-                    <CardSkeleton />
-                    <CardSkeleton />
+                    <RiskCard riskScore={analyzeData.risk_result.supplier_risk} />
+                    <StockoutCard daysUntilStockout={analyzeData.stockout_result.days_until_stockout} />
+                    <ForecastChart forecast={analyzeData.forecast_result.next_7_days_forecast} />
+                    {/* Make ExplanationPanel span full width underneath */}
+                    <div className="sm:col-span-2 xl:col-span-3">
+                        <ExplanationPanel explanation={analyzeData.explanation} />
+                    </div>
                 </>
             )}
 
-            {/* ── Data cards ───────────────────────────────────────────────── */}
-            {data && (
-                <>
-                    <RiskCard riskScore={data.risk_result.supplier_risk} />
-                    <StockoutCard
-                        daysUntilStockout={data.stockout_result.days_until_stockout}
-                    />
-                    <ForecastChart
-                        forecast={data.forecast_result.next_7_days_forecast}
-                    />
-                    <InventoryStatus
-                        expiryDays={data.inventory_result.effective_spoilage_risk !== undefined
-                            ? DEFAULT_PAYLOAD.expiry_days_remaining
-                            : DEFAULT_PAYLOAD.expiry_days_remaining}
-                        spoilageRisk={data.inventory_result.spoilage_risk}
-                        status={data.inventory_result.status}
-                    />
-                    <OptimizationPanel
-                        recommendSwitch={data.optimization_result.recommend_switch}
-                        reasoning={data.optimization_result.reasoning}
-                    />
-                    <ExplanationPanel explanation={data.explanation} />
-                </>
+            {analyzeLoading && !analyzeData && (
+                <div className="sm:col-span-2 xl:col-span-3 h-40 animate-pulse rounded-2xl border border-neutral-800 bg-neutral-900" />
             )}
         </DashboardTemplate>
     );

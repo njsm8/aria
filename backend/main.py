@@ -10,6 +10,8 @@ from routes import inventory
 from routes import stockout
 from routes import optimization
 from routes import analyze
+from routes import trends
+from routes import insights
 
 logger = setup_logger("smart_scm")
 
@@ -29,6 +31,8 @@ app.include_router(inventory.router, prefix="/api/v1")
 app.include_router(stockout.router, prefix="/api/v1")
 app.include_router(optimization.router, prefix="/api/v1")
 app.include_router(analyze.router, prefix="/api/v1")
+app.include_router(trends.router, prefix="/api/v1")
+app.include_router(insights.router, prefix="/api/v1")
 
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(request: Request, exc: RequestValidationError):

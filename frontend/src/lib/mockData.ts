@@ -1,12 +1,34 @@
 /**
  * mockData.ts
  *
- * Realistic mock analysis responses for development and scaffolded pages.
- * All values reflect a perishable cold-chain distribution scenario.
- * Replace with real API calls via useAnalyze when backend is connected per page.
+ * Rich multi-product frozen food catalogue with raw materials and regional suppliers.
  */
 
-import type { AnalyzeData, AnalyzePayload } from "@/services/api";
+import type { AnalyzePayload } from "@/services/api";
+
+export interface Product {
+    sku: string;
+    // ... (rest of the interfaces)
+    name: string;
+    stock: number;
+    expiryDays: number;
+    status: "Good" | "Warning" | "Critical";
+    category: "Finished" | "Raw";
+    origin?: string;
+    dailyDemand?: number; // Estimated units sold per day
+}
+
+export interface Supplier {
+    id: string;
+    name: string;
+    region: string;
+    country: string;
+    flag: string;
+    temp: string;
+    weather: string;
+    reliability: number;
+    riskScore: number;
+}
 
 // ── Base payloads ─────────────────────────────────────────────────────────────
 
@@ -53,74 +75,26 @@ export const HIGH_RISK_PAYLOAD: AnalyzePayload = {
     cost_alternate: 160,
 };
 
-// ── Static mock responses ─────────────────────────────────────────────────────
-// Used on pages that aren't yet connected to live API calls.
+// ── Models ───────────────────────────────────────────────────────────────────
 
-export const MOCK_NORMAL: AnalyzeData = {
-    risk_result: { supplier_risk: 0.24 },
-    forecast_result: {
-        daily_forecast_value: 480,
-        next_7_days_forecast: [478, 482, 491, 503, 512, 498, 487],
-        confidence_level: "HIGH",
-    },
-    inventory_result: {
-        status: "SAFE",
-        spoilage_risk: 0.08,
-        effective_spoilage_risk: 0.08,
-        estimated_storage_cost: 54,
-    },
-    stockout_result: { days_until_stockout: 21.4, stockout_risk: "LOW" },
-    optimization_result: {
-        recommend_switch: false,
-        reasoning:
-            "Your current supplier is delivering reliably. No action needed — keep monitoring.",
-    },
-    explanation:
-        "Everything looks good. Your supplier is dependable, stock levels are healthy, and we're not expecting any spoilage issues. Your orders should arrive on time and meet the next two weeks of demand comfortably.",
-};
+export const PRODUCTS: Product[] = [
+    { sku: "FF-001", name: "Crispy Chicken Nuggets 1kg", stock: 3200, expiryDays: 18, status: "Good", category: "Finished", dailyDemand: 150 },
+    { sku: "FF-002", name: "Margherita Frozen Pizza 500g", stock: 840, expiryDays: 6, status: "Warning", category: "Finished", dailyDemand: 120 },
+    { sku: "FF-003", name: "Golden Shoestring Fries 2kg", stock: 5100, expiryDays: 22, status: "Good", category: "Finished", dailyDemand: 200 },
+    { sku: "FF-004", name: "Beef & Bean Burritos 400g", stock: 390, expiryDays: 4, status: "Critical", category: "Finished", dailyDemand: 110 },
+    { sku: "FF-005", name: "Battered Fish Sticks 800g", stock: 1750, expiryDays: 12, status: "Good", category: "Finished", dailyDemand: 80 },
+];
 
-export const MOCK_LOW_STOCK: AnalyzeData = {
-    risk_result: { supplier_risk: 0.68 },
-    forecast_result: {
-        daily_forecast_value: 475,
-        next_7_days_forecast: [470, 476, 481, 488, 494, 480, 472],
-        confidence_level: "MEDIUM",
-    },
-    inventory_result: {
-        status: "WARNING",
-        spoilage_risk: 0.38,
-        effective_spoilage_risk: 0.38,
-        estimated_storage_cost: 18,
-    },
-    stockout_result: { days_until_stockout: 4.2, stockout_risk: "HIGH" },
-    optimization_result: {
-        recommend_switch: true,
-        reasoning:
-            "Your main supplier is struggling with delays and weather disruptions. Switching to your backup supplier now will save money and avoid a stockout.",
-    },
-    explanation:
-        "This situation needs your attention. Stock will run out in about 4 days and there's a growing chance products will spoil before they're sold. Your main supplier is having delivery problems, so we recommend contacting your backup supplier today.",
-};
+export const RAW_MATERIALS: Product[] = [
+    { sku: "RM-1", name: "Processed Chicken Breast", stock: 1200, expiryDays: 8, status: "Warning", category: "Raw", origin: "India" },
+    { sku: "RM-2", name: "Premium Ground Beef", stock: 450, expiryDays: 3, status: "Critical", category: "Raw", origin: "Netherlands" },
+    { sku: "RM-3", name: "Frozen Fish Fillets", stock: 800, expiryDays: 15, status: "Good", category: "Raw", origin: "Germany" },
+    { sku: "RM-4", name: "Bulk Mozzarella Cheese", stock: 300, expiryDays: 10, status: "Warning", category: "Raw", origin: "Local" },
+    { sku: "RM-5", name: "Bulk Potato Stock", stock: 4000, expiryDays: 30, status: "Good", category: "Raw", origin: "Local" },
+];
 
-export const MOCK_HIGH_RISK: AnalyzeData = {
-    risk_result: { supplier_risk: 0.77 },
-    forecast_result: {
-        daily_forecast_value: 490,
-        next_7_days_forecast: [488, 492, 504, 515, 509, 497, 489],
-        confidence_level: "MEDIUM",
-    },
-    inventory_result: {
-        status: "CRITICAL",
-        spoilage_risk: 0.62,
-        effective_spoilage_risk: 0.62,
-        estimated_storage_cost: 9,
-    },
-    stockout_result: { days_until_stockout: 2.8, stockout_risk: "HIGH" },
-    optimization_result: {
-        recommend_switch: true,
-        reasoning:
-            "Supplier reliability has dropped significantly due to port congestion and adverse weather. Backup supplier offers better pricing and lower risk.",
-    },
-    explanation:
-        "Urgent action required. You're at risk of running out of stock within 3 days and a high proportion of current inventory may spoil. Switch to your backup supplier immediately and place an emergency order.",
-};
+export const SUPPLIERS: Supplier[] = [
+    { id: "SUP-A", name: "FrozenFresh Ltd", region: "Pune", country: "India", flag: "🇮🇳", temp: "-18°C", weather: "☀️ Clear", reliability: 88, riskScore: 0.12 },
+    { id: "SUP-B", name: "ArcticSupply Co", region: "Rotterdam", country: "Netherlands", flag: "🇳🇱", temp: "-20°C", weather: "🌧️ Heavy Rain", reliability: 72, riskScore: 0.28 },
+    { id: "SUP-C", name: "PolarChain GmbH", region: "Hamburg", country: "Germany", flag: "🇩🇪", temp: "-22°C", weather: "❄️ Snow", reliability: 65, riskScore: 0.35 },
+];

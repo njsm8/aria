@@ -2,6 +2,7 @@ const BASE_URL =
     process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000";
 
 // ── Request Types ─────────────────────────────────────────────────────────────
+export * from "./api.types";
 
 export interface ScenarioOverride {
     trend_multiplier?: number;
@@ -156,6 +157,22 @@ export async function runAnalysis(
 ): Promise<AnalyzeData> {
     const response = await post<AnalyzePayload, AnalyzeData>(
         "/api/v1/analyze",
+        payload
+    );
+    return response.data;
+}
+
+export async function fetchTrends() {
+    const response = await post<Record<string, never>, import("./api.types").ExpectedTrendsData>(
+        "/api/v1/trends",
+        {}
+    );
+    return response.data;
+}
+
+export async function fetchInsights(payload: any) {
+    const response = await post<any, import("./api.types").ExpectedInsightsData>(
+        "/api/v1/insights",
         payload
     );
     return response.data;

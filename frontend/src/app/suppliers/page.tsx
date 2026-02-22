@@ -1,11 +1,12 @@
 "use client";
 
 import DashboardTemplate from "@/components/templates/DashboardTemplate";
+import SupplierTable from "@/components/organisms/SupplierTable";
 import RiskCard from "@/components/organisms/RiskCard";
 import OptimizationPanel from "@/components/organisms/OptimizationPanel";
 import ExplanationPanel from "@/components/organisms/ExplanationPanel";
 import { useAnalyze } from "@/hooks/useAnalyze";
-import { NORMAL_PAYLOAD } from "@/lib/mockData";
+import { NORMAL_PAYLOAD, SUPPLIERS } from "@/lib/mockData";
 import { ApiError } from "@/services/api";
 
 function CardSkeleton() {
@@ -48,6 +49,9 @@ export default function SuppliersPage() {
 
             {data && (
                 <>
+                    <div className="sm:col-span-2 xl:col-span-3">
+                        <SupplierTable suppliers={SUPPLIERS} />
+                    </div>
                     <RiskCard riskScore={data.risk_result.supplier_risk} />
                     <OptimizationPanel
                         recommendSwitch={data.optimization_result.recommend_switch}
