@@ -1,13 +1,13 @@
 from fastapi import APIRouter
 from core.responses import success_response
 from core.logger import setup_logger
-from llm.provider import LLMProvider
+from llm.provider import get_llm_provider
 from pydantic import BaseModel, Field
 from typing import List, Dict, Any
 
 logger = setup_logger("insights_route")
 router = APIRouter(prefix="/insights", tags=["Insights"])
-llm = LLMProvider()
+llm = get_llm_provider()
 
 
 class InsightItem(BaseModel):

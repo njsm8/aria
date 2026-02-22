@@ -1,14 +1,14 @@
 from fastapi import APIRouter
 from core.responses import success_response
 from core.logger import setup_logger
-from llm.provider import LLMProvider
+from llm.provider import get_llm_provider
 from pydantic import BaseModel, Field
 from typing import List
 from datetime import datetime
 
 logger = setup_logger("trends_route")
 router = APIRouter(prefix="/trends", tags=["Trends"])
-llm = LLMProvider()
+llm = get_llm_provider()
 
 
 class TrendItem(BaseModel):
