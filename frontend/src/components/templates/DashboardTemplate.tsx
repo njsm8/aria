@@ -1,4 +1,6 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
+
 
 // ── Prop types ────────────────────────────────────────────────────────────────
 
@@ -33,20 +35,38 @@ export default function DashboardTemplate({
 
             {/* ── Top navigation bar ─────────────────────────────────────────── */}
             <header className="sticky top-0 z-30 border-b border-neutral-800 bg-neutral-950/90 backdrop-blur-sm">
-                <div className="mx-auto max-w-screen-2xl px-6 py-4 flex items-center justify-between gap-4">
+                <div className="mx-auto max-w-screen-2xl px-6 py-3 flex items-center gap-6">
 
-                    {/* Brand + page title */}
-                    <div className="flex items-center gap-3">
-                        {/* Accent dot — single visual anchor */}
+                    {/* Brand */}
+                    <div className="flex items-center gap-2.5 shrink-0">
                         <span className="inline-block h-2.5 w-2.5 rounded-full bg-indigo-500 ring-2 ring-indigo-500/30" />
                         <span className="text-sm font-semibold tracking-widest uppercase text-neutral-400">
                             SMART-SCM
                         </span>
                     </div>
 
+                    {/* Nav links */}
+                    <nav className="flex items-center gap-1 flex-1">
+                        {[
+                            { href: "/dashboard", label: "Overview" },
+                            { href: "/inventory", label: "Inventory" },
+                            { href: "/suppliers", label: "Suppliers" },
+                            { href: "/simulator", label: "Simulator" },
+                            { href: "/chat", label: "Chat" },
+                        ].map(({ href, label }) => (
+                            <Link
+                                key={href}
+                                href={href}
+                                className="rounded-lg px-3 py-1.5 text-sm text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-neutral-100"
+                            >
+                                {label}
+                            </Link>
+                        ))}
+                    </nav>
+
                     {/* Optional header action slot */}
                     {headerActions && (
-                        <div className="flex items-center gap-3">{headerActions}</div>
+                        <div className="flex items-center gap-3 shrink-0">{headerActions}</div>
                     )}
                 </div>
             </header>
