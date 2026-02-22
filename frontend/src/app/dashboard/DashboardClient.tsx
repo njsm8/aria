@@ -8,6 +8,7 @@ import ForecastChart from "@/components/organisms/ForecastChart";
 import InventoryStatus from "@/components/organisms/InventoryStatus";
 import OptimizationPanel from "@/components/organisms/OptimizationPanel";
 import ScenarioSimulator from "@/components/organisms/ScenarioSimulator";
+import ExplanationPanel from "@/components/organisms/ExplanationPanel";
 import { AnalyzePayload, ApiError, ScenarioOverride } from "@/services/api";
 
 // ── Default payload ───────────────────────────────────────────────────────────
@@ -103,6 +104,7 @@ export default function DashboardClient() {
                     <CardSkeleton />
                     <CardSkeleton />
                     <CardSkeleton />
+                    <CardSkeleton />
                 </>
             )}
 
@@ -117,7 +119,9 @@ export default function DashboardClient() {
                         forecast={data.forecast_result.next_7_days_forecast}
                     />
                     <InventoryStatus
-                        expiryDays={DEFAULT_PAYLOAD.expiry_days_remaining}
+                        expiryDays={data.inventory_result.effective_spoilage_risk !== undefined
+                            ? DEFAULT_PAYLOAD.expiry_days_remaining
+                            : DEFAULT_PAYLOAD.expiry_days_remaining}
                         spoilageRisk={data.inventory_result.spoilage_risk}
                         status={data.inventory_result.status}
                     />
@@ -125,6 +129,7 @@ export default function DashboardClient() {
                         recommendSwitch={data.optimization_result.recommend_switch}
                         reasoning={data.optimization_result.reasoning}
                     />
+                    <ExplanationPanel explanation={data.explanation} />
                 </>
             )}
         </DashboardTemplate>

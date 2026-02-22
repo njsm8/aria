@@ -72,6 +72,7 @@ export interface AnalyzeData {
     inventory_result: InventoryResult;
     stockout_result: StockoutResult;
     optimization_result: OptimizationResult;
+    explanation: string;
 }
 
 export interface ApiMeta {

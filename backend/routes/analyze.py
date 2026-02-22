@@ -4,9 +4,13 @@ from core.logger import setup_logger
 
 from schemas.analyze import AnalyzeRequest, AnalyzeResponse
 from agents.graph import smart_scm_graph
+from agents.explanation import ExplanationAgent
 
 logger = setup_logger("analyze_route")
 router = APIRouter(prefix="/analyze", tags=["Analyze"])
+
+# Instantiated once at module load — ExplanationAgent resolves the LLM provider internally
+_explanation_agent = ExplanationAgent()
 
 
 def _apply_scenario_overrides(request: AnalyzeRequest) -> AnalyzeRequest:
@@ -42,11 +46,11 @@ def run_analysis_scenario(request: AnalyzeRequest):
     """
     Executes LangGraph deterministic computations.
     If a scenario object is provided, its values override the corresponding
-    base fields before graph execution. No LLM involved.
+    base fields before graph execution.
+    ExplanationAgent generates a business summary from results via LLM (with fallback).
     """
     logger.info("Triggering LangGraph execution...")
 
-    # Apply scenario overrides before building initial state
     resolved_request = _apply_scenario_overrides(request)
 
     initial_state = {
@@ -67,12 +71,22 @@ def run_analysis_scenario(request: AnalyzeRequest):
     stockout_dict = final_state.get("stockout_result") or {}
     opt_dict = final_state.get("optimization_result") or {}
 
+    # Generate business explanation (LLM with deterministic fallback — never raises)
+    explanation = _explanation_agent.generate_explanation({
+        "risk_result": risk_dict,
+        "forecast_result": forecast_dict,
+        "inventory_result": inventory_dict,
+        "stockout_result": stockout_dict,
+        "optimization_result": opt_dict,
+    })
+
     response_data = AnalyzeResponse(
         risk_result=risk_dict,
         forecast_result=forecast_dict,
         inventory_result=inventory_dict,
         stockout_result=stockout_dict,
-        optimization_result=opt_dict
+        optimization_result=opt_dict,
+        explanation=explanation
     )
 
     return success_response(response_data.model_dump())

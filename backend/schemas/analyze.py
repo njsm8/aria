@@ -52,3 +52,4 @@ class AnalyzeResponse(BaseModel):
     inventory_result: Dict[str, Any] = Field(...)
     stockout_result: Dict[str, Any] = Field(...)
     optimization_result: Dict[str, Any] = Field(...)
+    explanation: str = Field(default="")

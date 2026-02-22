@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
 from core.logger import setup_logger
 from core.responses import success_response
 from routes import risk
@@ -13,6 +14,14 @@ from routes import analyze
 logger = setup_logger("smart_scm")
 
 app = FastAPI(title="SMART-SCM API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 app.include_router(risk.router, prefix="/api/v1")
 app.include_router(forecast.router, prefix="/api/v1")
