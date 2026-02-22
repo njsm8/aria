@@ -6,6 +6,7 @@ import {
     CardTitle,
 } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Product } from "@/lib/mockData";
 
 interface InventoryTableProps {
@@ -24,46 +25,69 @@ export default function InventoryTable({ items, loading }: InventoryTableProps) 
     return (
         <Card className="rounded-2xl border-neutral-800 bg-neutral-900 shadow-sm gap-0 overflow-hidden">
             <CardHeader className="border-b border-neutral-800 bg-neutral-900/50 pb-4">
-                <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
-                    Inventory & Shelf Life Overview
-                </CardDescription>
-                <CardTitle className="mt-1 text-xl font-bold tracking-tight text-neutral-100">
-                    Live Stock Status
-                </CardTitle>
+                <div className="flex items-center justify-between">
+                    <div>
+                        <CardDescription className="text-xs font-semibold uppercase tracking-widest text-neutral-500">
+                            Inventory & Shelf Life Overview
+                        </CardDescription>
+                        <CardTitle className="mt-1 text-xl font-bold tracking-tight text-neutral-100">
+                            Live Stock Status
+                        </CardTitle>
+                    </div>
+                </div>
             </CardHeader>
             <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm text-neutral-400">
-                        <thead className="bg-neutral-900/20 text-xs uppercase text-neutral-500">
-                            <tr>
-                                <th className="px-6 py-3 font-medium">Item & SKU</th>
-                                <th className="px-6 py-3 font-medium">Current Stock</th>
-                                <th className="px-6 py-3 font-medium">Days to Expiry</th>
-                                <th className="px-6 py-3 font-medium">Status</th>
-                                <th className="px-6 py-3 text-right font-medium">Action</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-neutral-800/60">
-                            {/* Finished Goods Section */}
-                            <tr className="bg-neutral-900/40">
-                                <td colSpan={5} className="px-6 py-2 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                                    Finished Products
-                                </td>
-                            </tr>
-                            {finished.map((item) => <ItemRow key={item.sku} item={item} />)}
+                <Tabs defaultValue="finished" className="w-full">
+                    <div className="px-6 py-3 border-b border-neutral-800/60 bg-neutral-900/40">
+                        <TabsList className="bg-neutral-800/50">
+                            <TabsTrigger value="finished" className="data-[state=active]:bg-neutral-700">
+                                Finished Products
+                            </TabsTrigger>
+                            <TabsTrigger value="raw" className="data-[state=active]:bg-neutral-700">
+                                Raw Materials
+                            </TabsTrigger>
+                        </TabsList>
+                    </div>
 
-                            {/* Raw Materials Section */}
-                            <tr className="bg-neutral-900/40">
-                                <td colSpan={5} className="px-6 py-2 text-xs font-semibold tracking-wider text-neutral-500 uppercase">
-                                    Raw Materials
-                                </td>
-                            </tr>
-                            {raw.map((item) => <ItemRow key={item.sku} item={item} />)}
-                        </tbody>
-                    </table>
-                </div>
+                    <TabsContent value="finished" className="m-0 border-none p-0 outline-none">
+                        <ProductsTable items={finished} type="Finished" />
+                    </TabsContent>
+
+                    <TabsContent value="raw" className="m-0 border-none p-0 outline-none">
+                        <ProductsTable items={raw} type="Raw" />
+                    </TabsContent>
+                </Tabs>
             </CardContent>
         </Card>
+    );
+}
+
+function ProductsTable({ items, type }: { items: Product[]; type: "Finished" | "Raw" }) {
+    if (items.length === 0) {
+        return (
+            <div className="p-8 text-center text-sm text-neutral-500">
+                No {type.toLowerCase()} inventory items found.
+            </div>
+        );
+    }
+
+    return (
+        <div className="overflow-x-auto">
+            <table className="w-full text-left text-sm text-neutral-400">
+                <thead className="bg-neutral-900/20 text-xs uppercase text-neutral-500">
+                    <tr>
+                        <th className="px-6 py-3 font-medium">Item & SKU</th>
+                        <th className="px-6 py-3 font-medium">Current Stock</th>
+                        <th className="px-6 py-3 font-medium">Days to Expiry</th>
+                        <th className="px-6 py-3 font-medium">Status</th>
+                        <th className="px-6 py-3 text-right font-medium">Action</th>
+                    </tr>
+                </thead>
+                <tbody className="divide-y divide-neutral-800/60">
+                    {items.map((item) => <ItemRow key={item.sku} item={item} />)}
+                </tbody>
+            </table>
+        </div>
     );
 }
 
