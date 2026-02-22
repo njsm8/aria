@@ -1,0 +1,20 @@
+# Backend
+backend/__pycache__/
+backend/**/__pycache__/
+backend/*.pyc
+backend/.env
+backend/.pytest_cache/
+backend/.venv/
+backend/venv/
+
+# Frontend
+frontend/node_modules/
+frontend/.next/
+frontend/.env.local
+
+# Brain / artifacts
+.gemini/
+
+# OS
+.DS_Store
+Thumbs.db
