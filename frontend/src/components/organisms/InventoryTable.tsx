@@ -80,6 +80,7 @@ function ProductsTable({ items, type }: { items: Product[]; type: "Finished" | "
                         <th className="px-6 py-3 font-medium">Current Stock</th>
                         <th className="px-6 py-3 font-medium">Days to Expiry</th>
                         <th className="px-6 py-3 font-medium">Status</th>
+                        <th className="px-6 py-3 font-medium">Recommended Action</th>
                         <th className="px-6 py-3 text-right font-medium">Action</th>
                     </tr>
                 </thead>
@@ -114,6 +115,11 @@ function ItemRow({ item }: { item: Product }) {
             </td>
             <td className="px-6 py-4">
                 <StatusBadge status={item.status} />
+            </td>
+            <td className="px-6 py-4">
+                <span className="text-xs font-medium text-neutral-300">
+                    {getRecommendation(item)}
+                </span>
             </td>
             <td className="px-6 py-4 text-right">
                 <button className="text-xs font-medium text-indigo-400 hover:text-indigo-300 transition-colors rounded-md hover:bg-indigo-500/10 px-3 py-1.5">
@@ -152,4 +158,18 @@ function StatusBadge({ status }: { status: string }) {
         return <Badge className="bg-amber-500/10 text-amber-400 font-medium">Monitor</Badge>;
     }
     return <Badge className="bg-red-500/10 text-red-500 font-medium">Critical</Badge>;
+}
+
+function getRecommendation(item: Product): string {
+    if (item.category === "Raw") {
+        if (item.expiryDays <= 5) return "Shift production to consume";
+        if (item.stock < 600) return "Draft urgent reorder";
+        if (item.status === "Warning") return "Monitor supply levels";
+        return "Optimal stock levels";
+    } else {
+        if (item.expiryDays <= 5) return "Apply immediate discount";
+        if (item.stock < 1000) return "Plan supplier reorder";
+        if (item.status === "Warning") return "Consider weekend promo";
+        return "Hold steady";
+    }
 }
